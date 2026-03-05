@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>드라이브스루 투자 MBTI</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --mc-red: #DA291C;
+    --mc-yellow: #FFC72C;
+    --mc-dark: #1a1a1a;
+    --mc-cream: #FFF8E7;
+    --shinhan-blue: #005BAC;
+    --shinhan-light: #4A90D9;
+    --text-dark: #1a1a1a;
+    --text-mid: #444;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--mc-dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== SCREEN SYSTEM ===== */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ===== INTRO SCREEN ===== */
+  #screen-intro {
+    background: var(--mc-red);
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #screen-intro::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    background: var(--mc-yellow);
+    border-radius: 50%;
+    opacity: 0.15;
+  }
+  #screen-intro::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: -80px;
+    width: 400px; height: 400px;
+    background: var(--mc-yellow);
+    border-radius: 50%;
+    opacity: 0.1;
+  }
+
+  .intro-inner {
+    text-align: center;
+    padding: 40px 30px;
+    position: relative;
+    z-index: 2;
+    animation: fadeSlideUp 0.8s ease forwards;
+  }
+
+  .logo-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+
+  .logo-mc {
+    width: 70px; height: 70px;
+    background: var(--mc-yellow);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 36px;
+    color: var(--mc-red);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  .logo-x {
+    font-size: 28px;
+    color: var(--mc-yellow);
+    font-weight: 900;
+  }
+  .logo-sh {
+    background: white;
+    border-radius: 12px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--shinhan-blue);
+    line-height: 1.2;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+
+  .intro-badge {
+    display: inline-block;
+    background: var(--mc-yellow);
+    color: var(--mc-red);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 18px;
+    border-radius: 50px;
+    margin-bottom: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  .intro-title {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 42px;
+    color: white;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .intro-title span { color: var(--mc-yellow); }
+
+  .intro-sub {
+    font-size: 15px;
+    color: rgba(255,255,255,0.85);
+    margin-bottom: 10px;
+    line-height: 1.6;
+  }
+
+  .timer-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: white;
+    font-size: 13px;
+    padding: 8px 18px;
+    border-radius: 50px;
+    margin-bottom: 36px;
+  }
+  .timer-icon { font-size: 16px; }
+
+  .btn-start {
+    display: block;
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto;
+    background: var(--mc-yellow);
+    color: var(--mc-red);
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 22px;
+    padding: 18px;
+    border-radius: 16px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #c49000, 0 10px 30px rgba(0,0,0,0.3);
+    transition: all 0.15s;
+    letter-spacing: 1px;
+  }
+  .btn-start:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #c49000, 0 4px 15px rgba(0,0,0,0.2);
+  }
+
+  /* ===== QUESTION SCREEN ===== */
+  #screen-quiz {
+    background: var(--mc-cream);
+    padding: 0;
+  }
+
+  .quiz-header {
+    background: var(--mc-red);
+    padding: 24px 24px 30px;
+    position: relative;
+  }
+
+  .quiz-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .quiz-logo-sm {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 22px;
+    color: var(--mc-yellow);
+  }
+
+  .q-counter {
+    font-size: 13px;
+    color: rgba(255,255,255,0.8);
+    font-weight: 600;
+  }
+
+  .progress-bar-bg {
+    background: rgba(255,255,255,0.25);
+    border-radius: 50px;
+    height: 6px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--mc-yellow);
+    border-radius: 50px;
+    transition: width 0.4s ease;
+  }
+
+  .quiz-body {
+    padding: 32px 24px;
+    flex: 1;
+  }
+
+  .q-number {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--mc-red);
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+
+  .q-text {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 22px;
+    color: var(--text-dark);
+    line-height: 1.4;
+    margin-bottom: 32px;
+  }
+
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .option-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: white;
+    border: 2px solid #E8E0D0;
+    border-radius: 16px;
+    padding: 18px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    width: 100%;
+  }
+  .option-btn:hover, .option-btn:active {
+    border-color: var(--mc-red);
+    background: #fff5f5;
+    transform: translateX(4px);
+  }
+  .option-btn.selected {
+    border-color: var(--mc-red);
+    background: var(--mc-red);
+  }
+  .option-btn.selected .opt-label { color: var(--mc-yellow); }
+  .option-btn.selected .opt-text { color: white; }
+
+  .opt-label {
+    width: 32px; height: 32px;
+    background: var(--mc-yellow);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 15px;
+    color: var(--mc-red);
+    flex-shrink: 0;
+  }
+
+  .opt-text {
+    font-size: 15px;
+    color: var(--text-dark);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .quiz-footer {
+    padding: 20px 24px 36px;
+  }
+
+  .btn-next {
+    width: 100%;
+    background: var(--mc-red);
+    color: white;
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 20px;
+    padding: 18px;
+    border-radius: 16px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #8B0000, 0 8px 20px rgba(218,41,28,0.3);
+    transition: all 0.15s;
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  .btn-next.enabled {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .btn-next.enabled:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #8B0000;
+  }
+
+  /* ===== RESULT SCREEN ===== */
+  #screen-result {
+    background: var(--mc-dark);
+    align-items: stretch;
+  }
+
+  .result-hero {
+    padding: 40px 24px 32px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .result-badge-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .result-badge {
+    background: var(--mc-yellow);
+    color: var(--mc-red);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 14px;
+    border-radius: 50px;
+    letter-spacing: 1px;
+  }
+
+  .result-char-emoji {
+    font-size: 100px;
+    display: block;
+    margin: 0 auto 16px;
+    animation: bounce 2s infinite;
+    filter: drop-shadow(0 8px 20px rgba(255,199,44,0.4));
+  }
+
+  .result-type-label {
+    font-size: 13px;
+    color: var(--mc-yellow);
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .result-type-name {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 36px;
+    color: white;
+    margin-bottom: 8px;
+  }
+
+  .result-type-sub {
+    font-size: 14px;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 28px;
+  }
+
+  .result-desc-card {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 20px;
+    padding: 20px;
+    text-align: left;
+    margin-bottom: 0;
+  }
+
+  .desc-title {
+    font-size: 12px;
+    color: var(--mc-yellow);
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .desc-text {
+    font-size: 14px;
+    color: rgba(255,255,255,0.85);
+    line-height: 1.7;
+  }
+
+  /* Menu recommendation */
+  .menu-section {
+    background: var(--mc-cream);
+    padding: 28px 24px;
+  }
+
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 20px;
+    color: var(--mc-red);
+    margin-bottom: 20px;
+  }
+
+  .menu-card {
+    background: white;
+    border-radius: 20px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    border: 2px solid #F0E8D8;
+  }
+  .menu-card.featured {
+    border-color: var(--mc-red);
+    background: linear-gradient(135deg, #fff5f5 0%, white 100%);
+  }
+
+  .menu-emoji { font-size: 48px; flex-shrink: 0; }
+
+  .menu-info { flex: 1; }
+  .menu-name {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 17px;
+    color: var(--text-dark);
+    margin-bottom: 4px;
+  }
+  .menu-reason {
+    font-size: 12px;
+    color: #888;
+    line-height: 1.5;
+  }
+
+  .menu-tag {
+    background: var(--mc-red);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 50px;
+    white-space: nowrap;
+  }
+
+  /* Share section */
+  .share-section {
+    background: var(--mc-dark);
+    padding: 28px 24px 40px;
+  }
+
+  .share-title {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 22px;
+    color: white;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  .share-sub {
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .hashtag-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .hashtag {
+    background: rgba(255,199,44,0.15);
+    border: 1px solid rgba(255,199,44,0.4);
+    color: var(--mc-yellow);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 16px;
+    border-radius: 50px;
+  }
+
+  .event-box {
+    background: linear-gradient(135deg, var(--shinhan-blue), var(--shinhan-light));
+    border-radius: 20px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .event-icon { font-size: 36px; }
+  .event-info { flex: 1; }
+  .event-title {
+    font-weight: 700;
+    color: white;
+    font-size: 15px;
+    margin-bottom: 3px;
+  }
+  .event-desc {
+    font-size: 12px;
+    color: rgba(255,255,255,0.75);
+    line-height: 1.5;
+  }
+
+  .btn-share {
+    width: 100%;
+    background: var(--mc-yellow);
+    color: var(--mc-red);
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 20px;
+    padding: 18px;
+    border-radius: 16px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #c49000;
+    transition: all 0.15s;
+    margin-bottom: 14px;
+  }
+  .btn-share:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #c49000;
+  }
+
+  .btn-retry {
+    width: 100%;
+    background: transparent;
+    color: rgba(255,255,255,0.5);
+    font-size: 14px;
+    padding: 14px;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.15);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-retry:hover { color: white; border-color: rgba(255,255,255,0.4); }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(40px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .slide-in { animation: slideIn 0.4s ease forwards; }
+
+  /* ===== QR HINT ===== */
+  .qr-hint {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 12px 18px;
+    margin-top: 20px;
+    max-width: 320px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .qr-hint-icon { font-size: 24px; }
+  .qr-hint-text { font-size: 12px; color: rgba(255,255,255,0.7); line-height: 1.4; }
+
+  /* ===== LOADING ===== */
+  #screen-loading {
+    background: var(--mc-dark);
+    align-items: center;
+    justify-content: center;
+  }
+
+  .loading-inner { text-align: center; }
+  .loading-emoji {
+    font-size: 72px;
+    display: block;
+    margin-bottom: 24px;
+    animation: spin 1.5s ease-in-out infinite;
+  }
+  @keyframes spin {
+    0%, 100% { transform: rotate(-10deg) scale(1); }
+    50% { transform: rotate(10deg) scale(1.1); }
+  }
+  .loading-text {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 22px;
+    color: white;
+    margin-bottom: 8px;
+  }
+  .loading-sub {
+    font-size: 14px;
+    color: rgba(255,255,255,0.5);
+  }
+  .loading-dots { display: inline-block; }
+  .loading-dots::after {
+    content: '...';
+    animation: dots 1.2s steps(4, end) infinite;
+  }
+  @keyframes dots {
+    0%, 20% { content: '.'; }
+    40% { content: '..'; }
+    60%, 100% { content: '...'; }
+  }
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<div id="screen-intro" class="screen active">
+  <div class="intro-inner">
+    <div class="logo-row">
+      <div class="logo-mc">M</div>
+      <div class="logo-x">×</div>
+      <div class="logo-sh">신한<br>투자증권</div>
+    </div>
+    <div class="intro-badge">⏱ 대기 3분 특별 이벤트</div>
+    <div class="intro-title">드라이브스루<br><span>투자 MBTI</span></div>
+    <div class="intro-sub" style="margin-top:12px;">기다리는 3분,<br>나의 투자 타입을 알아보세요!</div>
+    <div class="timer-pill">
+      <span class="timer-icon">🕐</span>
+      <span>30초 · 3문항 · 결과 즉시 확인</span>
+    </div>
+    <button class="btn-start" onclick="startQuiz()">🍔 테스트 시작하기</button>
+    <div class="qr-hint">
+      <div class="qr-hint-icon">📱</div>
+      <div class="qr-hint-text">드라이브스루 대기 구간 QR을<br>스캔하셨나요? 지금 바로 시작!</div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="screen-quiz" class="screen">
+  <div class="quiz-header">
+    <div class="quiz-header-top">
+      <div class="quiz-logo-sm">M × 신한</div>
+      <div class="q-counter" id="q-counter">1 / 3</div>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progress-fill" style="width:33%"></div>
+    </div>
+  </div>
+
+  <div class="quiz-body slide-in" id="quiz-body">
+    <div class="q-number" id="q-number">QUESTION 01</div>
+    <div class="q-text" id="q-text"></div>
+    <div class="options-list" id="options-list"></div>
+  </div>
+
+  <div class="quiz-footer">
+    <button class="btn-next" id="btn-next" onclick="nextQuestion()">다음 →</button>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div id="screen-loading" class="screen">
+  <div class="loading-inner">
+    <span class="loading-emoji">🍔</span>
+    <div class="loading-text">분석 중<span class="loading-dots"></span></div>
+    <div class="loading-sub">나의 투자 타입을 계산하고 있어요</div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="screen-result" class="screen">
+  <div class="result-hero">
+    <div class="result-badge-row">
+      <div class="result-badge">투자 MBTI 결과</div>
+    </div>
+    <span class="result-char-emoji" id="result-emoji">🍔</span>
+    <div class="result-type-label" id="result-label">AGGRESSIVE TYPE</div>
+    <div class="result-type-name" id="result-name">불장버거형</div>
+    <div class="result-type-sub" id="result-sub">공격적 성장 추구형</div>
+    <div class="result-desc-card">
+      <div class="desc-title">📊 나의 투자 성향</div>
+      <div class="desc-text" id="result-desc"></div>
+    </div>
+  </div>
+
+  <div class="menu-section">
+    <div class="section-title">🍟 나의 추천 메뉴</div>
+    <div id="menu-cards"></div>
+  </div>
+
+  <div class="share-section">
+    <div class="share-title">결과 공유하고<br>🍔 무료 쿠폰 받기!</div>
+    <div class="share-sub">매주 100명 추첨 · 신한투자증권 제공</div>
+
+    <div class="hashtag-row">
+      <div class="hashtag">#맥날투자MBTI</div>
+      <div class="hashtag">#신한투자증권</div>
+      <div class="hashtag">#드라이브스루</div>
+    </div>
+
+    <div class="event-box">
+      <div class="event-icon">🎟️</div>
+      <div class="event-info">
+        <div class="event-title">매주 추첨 100명 선정!</div>
+        <div class="event-desc">결과 캡처 후 SNS 업로드<br>해시태그 2개 필수 태그</div>
+      </div>
+    </div>
+
+    <button class="btn-share" onclick="shareResult()">📸 결과 공유하기</button>
+    <button class="btn-retry" onclick="retry()">↩ 다시 테스트하기</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    text: "수익률이 하루에 -10% 떨어졌습니다. 당신은?",
+    options: [
+      { label: "A", text: "추가 매수한다 — 기회가 왔다!" , value: "A" },
+      { label: "B", text: "상황을 지켜본다 — 일단 분석 먼저", value: "B" },
+      { label: "C", text: "바로 판다 — 더 떨어지기 전에", value: "C" }
+    ]
+  },
+  {
+    text: "1년 후 필요한 돈이 있다면?",
+    options: [
+      { label: "A", text: "공격 투자 — 수익 극대화 우선", value: "A" },
+      { label: "B", text: "적절히 분산 — 리스크·수익 균형", value: "B" },
+      { label: "C", text: "예금 선호 — 원금 보장이 중요해", value: "C" }
+    ]
+  },
+  {
+    text: "뉴스에 시장 폭락 기사 등장. 당신 반응은?",
+    options: [
+      { label: "A", text: "기회다! 저점 매수 타이밍!", value: "A" },
+      { label: "B", text: "분석 후 판단 — 데이터 먼저", value: "B" },
+      { label: "C", text: "무섭다 — 잠 못 잘 것 같아", value: "C" }
+    ]
+  }
+];
+
+const results = {
+  A: {
+    emoji: "🍔",
+    label: "AGGRESSIVE TYPE",
+    name: "불장버거형",
+    sub: "공격적 성장 추구형",
+    desc: "당신은 시장의 파도를 즐기는 용감한 투자자예요! 하락장을 기회로 보고, 과감하게 베팅하는 불장의 용사. 리스크를 두려워하지 않고 높은 수익을 향해 달려갑니다. 단, 분산 투자도 잊지 마세요! 🚀",
+    menus: [
+      { emoji: "🍔", name: "빅맥", tag: "베스트 추천", reason: "대담하고 강렬한 맛! 공격적 투자처럼 임팩트 있는 선택." },
+      { emoji: "🌶️", name: "맥스파이시 상하이버거", tag: "투자 스타일 매칭", reason: "리스크를 즐기는 당신에게 딱! 강렬한 자극." }
+    ]
+  },
+  B: {
+    emoji: "🥤",
+    label: "BALANCED TYPE",
+    name: "균형감튀형",
+    sub: "분산·균형 전략형",
+    desc: "당신은 냉철하고 이성적인 전략가! 감정에 흔들리지 않고 데이터와 분석을 바탕으로 균형 잡힌 포트폴리오를 구성합니다. 급등락에도 흔들리지 않는 안정된 투자자. 장기적으로 가장 큰 수익을 낼 타입이에요. ⚖️",
+    menus: [
+      { emoji: "🍗", name: "맥너겟 10조각", tag: "베스트 추천", reason: "다양한 소스처럼 분산된 맛의 조화! 균형 잡힌 선택." },
+      { emoji: "🥗", name: "시저 샐러드", tag: "투자 스타일 매칭", reason: "건강하고 균형 잡힌 선택. 안정적 수익처럼." }
+    ]
+  },
+  C: {
+    emoji: "🥛",
+    label: "DEFENSIVE TYPE",
+    name: "방어쉐이크형",
+    sub: "안전·안정 추구형",
+    desc: "당신은 소중한 원금을 지키는 현명한 투자자! 화려한 수익보다 안정적인 보전을 선호합니다. '지키는 것이 버는 것'이라는 투자 철학을 가진 방어형. 예금, 채권 등 안전 자산이 당신과 잘 맞아요. 🛡️",
+    menus: [
+      { emoji: "🥤", name: "초코 쉐이크", tag: "베스트 추천", reason: "부드럽고 달콤한 안정감! 원금 보장처럼 든든해." },
+      { emoji: "🍦", name: "소프트 아이스크림", tag: "투자 스타일 매칭", reason: "심플하고 믿을 수 있는 클래식. 안전한 투자처럼." }
+    ]
+  }
+};
+
+let currentQ = 0;
+let answers = [];
+let selectedOption = null;
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function startQuiz() {
+  currentQ = 0;
+  answers = [];
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  selectedOption = null;
+  const q = questions[currentQ];
+  
+  document.getElementById('q-counter').textContent = `${currentQ + 1} / 3`;
+  document.getElementById('q-number').textContent = `QUESTION 0${currentQ + 1}`;
+  document.getElementById('q-text').textContent = q.text;
+  document.getElementById('progress-fill').style.width = `${((currentQ + 1) / 3) * 100}%`;
+  
+  const btn = document.getElementById('btn-next');
+  btn.classList.remove('enabled');
+  btn.textContent = currentQ < 2 ? '다음 →' : '결과 보기 🍔';
+
+  const list = document.getElementById('options-list');
+  list.innerHTML = '';
+  q.options.forEach(opt => {
+    const el = document.createElement('button');
+    el.className = 'option-btn';
+    el.innerHTML = `<div class="opt-label">${opt.label}</div><div class="opt-text">${opt.text}</div>`;
+    el.onclick = () => selectOption(opt.value, el);
+    list.appendChild(el);
+  });
+
+  const body = document.getElementById('quiz-body');
+  body.style.animation = 'none';
+  requestAnimationFrame(() => {
+    body.style.animation = 'slideIn 0.4s ease forwards';
+  });
+}
+
+function selectOption(value, el) {
+  document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedOption = value;
+  document.getElementById('btn-next').classList.add('enabled');
+}
+
+function nextQuestion() {
+  if (!selectedOption) return;
+  answers.push(selectedOption);
+  
+  if (currentQ < 2) {
+    currentQ++;
+    renderQuestion();
+  } else {
+    showLoading();
+  }
+}
+
+function showLoading() {
+  showScreen('screen-loading');
+  setTimeout(showResult, 1800);
+}
+
+function showResult() {
+  const counts = { A: 0, B: 0, C: 0 };
+  answers.forEach(a => counts[a]++);
+  
+  let type = 'B';
+  if (counts.A >= counts.B && counts.A >= counts.C) type = 'A';
+  else if (counts.C > counts.B) type = 'C';
+
+  const r = results[type];
+  document.getElementById('result-emoji').textContent = r.emoji;
+  document.getElementById('result-label').textContent = r.label;
+  document.getElementById('result-name').textContent = r.name;
+  document.getElementById('result-sub').textContent = r.sub;
+  document.getElementById('result-desc').textContent = r.desc;
+
+  const menuContainer = document.getElementById('menu-cards');
+  menuContainer.innerHTML = '';
+  r.menus.forEach((m, i) => {
+    menuContainer.innerHTML += `
+      <div class="menu-card ${i === 0 ? 'featured' : ''}">
+        <div class="menu-emoji">${m.emoji}</div>
+        <div class="menu-info">
+          <div class="menu-name">${m.name}</div>
+          <div class="menu-reason">${m.reason}</div>
+        </div>
+        <div class="menu-tag">${m.tag}</div>
+      </div>
+    `;
+  });
+
+  showScreen('screen-result');
+}
+
+function shareResult() {
+  const name = document.getElementById('result-name').textContent;
+  const text = `나의 투자 MBTI는 "${name}"! 🍔\n#맥날투자MBTI #신한투자증권\n\nMcDonald's 드라이브스루에서 테스트해보세요!`;
+  
+  if (navigator.share) {
+    navigator.share({ title: '드라이브스루 투자 MBTI', text });
+  } else {
+    navigator.clipboard.writeText(text).then(() => {
+      alert('결과 텍스트가 복사되었습니다!\nSNS에 붙여넣기 하세요 📋');
+    });
+  }
+}
+
+function retry() {
+  startQuiz();
+}
+</script>
+</body>
+</html>
